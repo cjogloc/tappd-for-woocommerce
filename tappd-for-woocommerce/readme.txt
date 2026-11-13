@@ -1,0 +1,106 @@
+=== Tappd for WooCommerce ===
+Contributors: tappd
+Tags: woocommerce, abandoned cart, email marketing, sms, push notifications
+Requires at least: 6.5
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Sync WooCommerce customers, orders and carts to Tappd. Recover abandoned checkouts and send email, SMS, push and in-app journeys.
+
+== Description ==
+
+Tappd is a customer engagement platform. This plugin connects your WooCommerce store to your Tappd workspace so you can segment customers by what they buy and send them the right message on the right channel.
+
+**What syncs**
+
+* **Customers**: new and updated accounts become Tappd profiles, with name, email, phone, location, order count, total spent and last order date.
+* **Orders**: order created, order updated, purchase (first time an order is paid) and refunds. Sent from your server in the background, so checkout is never slowed down and ad blockers cannot drop them.
+* **Browsing**: product views, add to cart and remove from cart, through the Tappd Web SDK. Works with classic themes, AJAX add-to-cart buttons and the Cart and Checkout blocks.
+* **Checkout**: checkout started and checkout abandoned, with a one-click `recoveryUrl` that rebuilds the shopper's cart.
+
+**What you can do in Tappd**
+
+* Abandoned checkout and abandoned cart journeys
+* Welcome series, post-purchase follow-ups, win-back campaigns
+* Segments by revenue, order count, products and categories
+* Web push, in-app messages, banners and sign-up forms on your store
+
+**Billing**
+
+The plugin is free. Using it requires a Tappd account with an active plan. Plans are purchased and managed in your Tappd account at app.tappd.io (billed by Tappd through Stripe). Nothing is charged through WordPress or WooCommerce, and no plugin features are locked behind a license key.
+
+**Built for WooCommerce**
+
+* Compatible with High-Performance Order Storage (HPOS) and the Cart and Checkout blocks
+* Uses Action Scheduler for background delivery, with automatic retries
+* Optional: waits for visitor consent through the WP Consent API
+* Developer filters for event names, properties, identities and profile attributes
+
+== External services ==
+
+This plugin connects to Tappd, a third-party service operated by Tappd (https://tappd.io). It is required for the plugin to work.
+
+1. **Tappd ingestion API** (`https://sdk.tappd.io`): your server sends customer profiles (name, email, phone, billing location, order statistics) and store events (orders, refunds, checkouts, account changes) when they happen. When the shopper enters an email at checkout and abandoned checkout tracking is on, that email and the cart contents are sent before the order is placed.
+2. **Tappd Web SDK** (`https://cdn.tappd.io/web-sdk/v1/tappd-sdk.min.js`): loaded in visitors' browsers when the Web SDK setting is on. It sends page views, product views, cart events and session data to `https://sdk.tappd.io`, identifies logged-in customers, and displays in-app messages. It stores an anonymous visitor ID in local storage and in a `tappd_aid` cookie.
+
+Data is sent only after you add a Tappd App ID in the settings.
+
+* Terms of Service: https://tappd.io/terms
+* Privacy Policy: https://tappd.io/privacy
+
+== Installation ==
+
+1. Install and activate the plugin. WooCommerce must be active.
+2. Create a Tappd account at https://app.tappd.io/register and choose a plan.
+3. In Tappd, go to **Settings → Developers → Apps**, create a **Web** app for your store and copy its **App ID**.
+4. In WordPress, go to **WooCommerce → Settings → Integration → Tappd**, paste the App ID and save. The plugin checks the connection and tells you if the App ID or subscription has a problem.
+5. Optional: click **Import customers** to create profiles for your existing customers.
+
+== Frequently Asked Questions ==
+
+= Do I need a paid Tappd plan? =
+
+Yes. The plugin is free, but Tappd only accepts store data for workspaces with an active plan. If your plan lapses, the plugin shows a notice in wp-admin with a link to Tappd billing.
+
+= Where do I manage my plan and invoices? =
+
+In your Tappd account at app.tappd.io, under Settings → Billing.
+
+= Are my past orders imported? =
+
+Existing customers are imported as profiles with their order count, total spent and last order date. Past orders are not replayed as events, so they cannot inflate today's revenue or trigger purchase journeys. Orders placed after you connect are synced in full.
+
+= Does it work with the block-based Cart and Checkout? =
+
+Yes. Classic shortcode checkout and the Checkout block are both supported.
+
+= Does it slow down my store? =
+
+No. Server-side events are queued with Action Scheduler and sent in the background. The Web SDK is loaded asynchronously.
+
+= Can I wait for cookie consent? =
+
+Yes. Turn on "Wait for visitor consent" and use any consent plugin that supports the WP Consent API. The SDK loads after the visitor accepts marketing cookies.
+
+= Can I change event names or add properties? =
+
+Yes. See the filters `tappd_wc_event_name`, `tappd_wc_event_properties`, `tappd_wc_order_properties`, `tappd_wc_customer_traits`, `tappd_wc_external_id`, `tappd_wc_track_order` and `tappd_wc_storefront_config`.
+
+== Screenshots ==
+
+1. Connect your store with your Tappd App ID.
+2. Connection, billing and import status.
+3. An abandoned checkout journey in Tappd.
+
+== Changelog ==
+
+= 1.0.0 =
+* First release: customers, orders, purchases, refunds, product views, cart events, checkout started/abandoned with cart recovery links, customer import, WP Consent API support.
+
+== Upgrade Notice ==
+
+= 1.0.0 =
+First release.

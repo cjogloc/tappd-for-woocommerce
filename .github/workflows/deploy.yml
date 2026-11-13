@@ -1,0 +1,42 @@
+# Publishes a release to the WordPress.org plugin directory (SVN) when you push a tag like v1.0.1.
+# Needs repo secrets SVN_USERNAME and SVN_PASSWORD (the SVN password from your WordPress.org profile).
+name: Deploy to WordPress.org
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check versions match the tag
+        id: ver
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          HEADER=$(grep -m1 -E '^\s*\*\s*Version:' tappd-for-woocommerce/tappd-for-woocommerce.php | awk '{print $NF}')
+          STABLE=$(grep -m1 -E '^Stable tag:' tappd-for-woocommerce/readme.txt | awk '{print $NF}')
+          echo "tag=$TAG header=$HEADER stable=$STABLE"
+          test "$TAG" = "$HEADER" && test "$TAG" = "$STABLE"
+          echo "version=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Build zip (also lints PHP)
+        run: bin/build-zip.sh
+
+      - name: Deploy to WordPress.org SVN
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: tappd-for-woocommerce
+          BUILD_DIR: tappd-for-woocommerce
+          ASSETS_DIR: .wordpress-org
+          VERSION: ${{ steps.ver.outputs.version }}  # SVN tag without the leading v
+
+      - name: Attach zip to the GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/tappd-for-woocommerce-*.zip
