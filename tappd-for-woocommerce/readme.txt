@@ -12,7 +12,15 @@ Sync WooCommerce customers, orders and carts to Tappd. Recover abandoned checkou
 
 == Description ==
 
-Tappd is a customer engagement platform. This plugin connects your WooCommerce store to your Tappd workspace so you can segment customers by what they buy and send them the right message on the right channel.
+Tappd is a customer engagement platform for online stores. This plugin connects your WooCommerce store to your Tappd workspace, so every view, cart and order lands on a live customer timeline. From there you can segment shoppers by what they browse and buy, and reach them by email, SMS, web push and on-site messages.
+
+**Why store owners use Tappd**
+
+* **Win back abandoned carts.** Timed reminders by email, SMS or push, each with a one-click link that rebuilds the shopper's cart.
+* **Build journeys with drag and drop.** Welcome series, post-purchase follow-ups and win-back flows with waits, branches ("Purchased?") and channel steps.
+* **Target the right shoppers.** Segments built from real behaviour: order count, total spent, last purchase date, products and categories viewed.
+* **Know every customer.** One profile per shopper with their orders, lifetime value and every tracked event.
+* **Popups that convert.** Sign-up forms, banners and in-app messages on your store, without code.
 
 **What syncs**
 
@@ -20,13 +28,6 @@ Tappd is a customer engagement platform. This plugin connects your WooCommerce s
 * **Orders**: order created, order updated, purchase (first time an order is paid) and refunds. Sent from your server in the background, so checkout is never slowed down and ad blockers cannot drop them.
 * **Browsing**: product views, add to cart and remove from cart, through the Tappd Web SDK. Works with classic themes, AJAX add-to-cart buttons and the Cart and Checkout blocks.
 * **Checkout**: checkout started and checkout abandoned, with a one-click `recoveryUrl` that rebuilds the shopper's cart.
-
-**What you can do in Tappd**
-
-* Abandoned checkout and abandoned cart journeys
-* Welcome series, post-purchase follow-ups, win-back campaigns
-* Segments by revenue, order count, products and categories
-* Web push, in-app messages, banners and sign-up forms on your store
 
 **Billing**
 
@@ -85,15 +86,26 @@ No. Server-side events are queued with Action Scheduler and sent in the backgrou
 
 Yes. Turn on "Wait for visitor consent" and use any consent plugin that supports the WP Consent API. The SDK loads after the visitor accepts marketing cookies.
 
+= Can Tappd create WooCommerce coupon codes? =
+
+Not yet. You can add a coupon you created in WooCommerce to any Tappd message. Automatic WooCommerce coupons (shared and unique codes) are not supported in this version.
+
+= Is my data safe? =
+
+Data goes only to your own Tappd workspace, over HTTPS. Removing the plugin deletes its settings from WordPress. To erase a shopper's data, delete their profile in Tappd. The plugin also adds suggested text to your privacy policy (Settings → Privacy → Policy Guide).
+
 = Can I change event names or add properties? =
 
 Yes. See the filters `tappd_wc_event_name`, `tappd_wc_event_properties`, `tappd_wc_order_properties`, `tappd_wc_customer_traits`, `tappd_wc_external_id`, `tappd_wc_track_order` and `tappd_wc_storefront_config`.
 
 == Screenshots ==
 
-1. Connect your store with your Tappd App ID.
-2. Connection, billing and import status.
-3. An abandoned checkout journey in Tappd.
+1. One store, every channel: email, push, SMS and on-site messages.
+2. Abandoned cart reminders with a one-click cart recovery link.
+3. Drag-and-drop journeys from first visit to repeat purchase.
+4. Segments built from real browsing and buying behaviour.
+5. A live timeline of every view, cart and order for each customer.
+6. Sign-up popups and banners on your store, no code required.
 
 == Changelog ==
 
