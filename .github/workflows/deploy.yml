@@ -7,6 +7,9 @@ on:
     tags:
       - "v*"
 
+permissions:
+  contents: write  # needed to create the GitHub release
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
