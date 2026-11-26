@@ -52,6 +52,10 @@ add_action(
 			add_action(
 				'admin_notices',
 				static function () {
+					$screen = get_current_screen();
+					if ( ! current_user_can( 'activate_plugins' ) || ! $screen || 'plugins' !== $screen->id ) {
+						return;
+					}
 					echo '<div class="notice notice-error"><p>' .
 						esc_html__( 'Tappd for WooCommerce requires WooCommerce to be installed and active.', 'tappd-for-woocommerce' ) .
 						'</p></div>';

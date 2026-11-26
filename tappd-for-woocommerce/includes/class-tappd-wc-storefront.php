@@ -20,6 +20,8 @@ class Tappd_WC_Storefront {
 	const SESSION_KEY    = 'tappd_pending_events';
 	const PENDING_COOKIE = 'tappd_wc_pending';
 	const RESET_COOKIE   = 'tappd_wc_reset';
+	const NONCE_ACTION   = 'tappd_wc_storefront';
+	const NONCE_FIELD    = 'tappd_nonce';
 	const MAX_PENDING    = 20;
 
 	/**
@@ -36,6 +38,7 @@ class Tappd_WC_Storefront {
 		add_action( 'woocommerce_add_to_cart', array( __CLASS__, 'on_add_to_cart' ), 20, 6 );
 		add_action( 'woocommerce_remove_cart_item', array( __CLASS__, 'on_remove_cart_item' ), 20, 2 );
 		add_action( 'wc_ajax_tappd_flush', array( __CLASS__, 'ajax_flush' ) );
+		add_action( 'wc_ajax_tappd_nonce', array( __CLASS__, 'ajax_nonce' ) );
 		add_action( 'wp_logout', array( __CLASS__, 'on_logout' ) );
 
 		if ( tappd_wc()->is_enabled( 'enable_sdk' ) ) {
@@ -77,6 +80,7 @@ class Tappd_WC_Storefront {
 			'apiUrl'             => $plugin->api_url(),
 			'sdkUrl'             => Tappd_WC_Plugin::SDK_CDN_URL,
 			'ajaxUrl'            => WC_AJAX::get_endpoint( '%%endpoint%%' ),
+			'nonce'              => wp_create_nonce( self::NONCE_ACTION ),
 			'inAppMessages'      => $plugin->is_enabled( 'enable_in_app' ),
 			'requireConsent'     => $plugin->is_enabled( 'respect_consent', 'no' ),
 			'captureCheckout'    => $plugin->is_enabled( 'abandoned_checkout' ),
@@ -217,6 +221,9 @@ class Tappd_WC_Storefront {
 	 */
 	public static function ajax_flush() {
 		nocache_headers();
+		if ( ! isset( $_POST[ self::NONCE_FIELD ] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ self::NONCE_FIELD ] ) ), self::NONCE_ACTION ) ) {
+			wp_send_json_error( array( 'code' => 'invalid_nonce' ), 403 );
+		}
 		$events = array();
 		if ( WC()->session ) {
 			$events = (array) WC()->session->get( self::SESSION_KEY, array() );
@@ -231,5 +238,17 @@ class Tappd_WC_Storefront {
 	 */
 	public static function on_logout() {
 		wc_setcookie( self::RESET_COOKIE, '1', 0, is_ssl(), false );
+	}
+
+	/**
+	 * wc-ajax=tappd_nonce: a fresh storefront nonce for the current visitor.
+	 *
+	 * Used when a page came from a full-page cache and its nonce has expired:
+	 * the browser script fetches a new one and retries once. Read-only. Cross-site pages cannot read the response, so this does not
+	 * weaken the nonce check on the endpoints that change data.
+	 */
+	public static function ajax_nonce() {
+		nocache_headers();
+		wp_send_json_success( array( 'nonce' => wp_create_nonce( self::NONCE_ACTION ) ) );
 	}
 }

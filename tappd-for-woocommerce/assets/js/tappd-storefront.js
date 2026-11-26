@@ -59,17 +59,43 @@
 		return cfg.ajaxUrl.replace( '%%endpoint%%', name );
 	}
 
-	function post( name, data ) {
+	function send( name, data ) {
 		var body = new window.URLSearchParams();
 		Object.keys( data || {} ).forEach( function ( k ) {
 			body.append( k, data[ k ] );
 		} );
+		body.append( 'tappd_nonce', cfg.nonce || '' );
+		return window.fetch( endpoint( name ), {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: body.toString(),
+		} );
+	}
+
+	// A page from a full-page cache can carry an expired nonce: on 403, get a fresh one and retry once.
+	function refreshNonce() {
 		return window
-			.fetch( endpoint( name ), {
-				method: 'POST',
-				credentials: 'same-origin',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-				body: body.toString(),
+			.fetch( endpoint( 'tappd_nonce' ), { credentials: 'same-origin' } )
+			.then( function ( r ) {
+				return r.json();
+			} )
+			.then( function ( res ) {
+				if ( res && res.data && res.data.nonce ) {
+					cfg.nonce = res.data.nonce;
+				}
+			} );
+	}
+
+	function post( name, data ) {
+		return send( name, data )
+			.then( function ( r ) {
+				if ( r.status !== 403 ) {
+					return r;
+				}
+				return refreshNonce().then( function () {
+					return send( name, data );
+				} );
 			} )
 			.then( function ( r ) {
 				return r.json();

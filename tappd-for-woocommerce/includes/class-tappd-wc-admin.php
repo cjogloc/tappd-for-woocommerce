@@ -16,7 +16,9 @@ defined( 'ABSPATH' ) || exit;
  */
 class Tappd_WC_Admin {
 
-	const SYNC_ACTION = 'tappd_wc_sync_customers';
+	const SYNC_ACTION    = 'tappd_wc_sync_customers';
+	const DISMISS_ACTION = 'tappd_wc_dismiss_connect';
+	const DISMISS_META   = 'tappd_wc_dismissed_connect';
 
 	/**
 	 * Register hooks.
@@ -25,6 +27,7 @@ class Tappd_WC_Admin {
 		add_filter( 'plugin_action_links_' . plugin_basename( TAPPD_WC_FILE ), array( __CLASS__, 'action_links' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'notices' ) );
 		add_action( 'admin_post_' . self::SYNC_ACTION, array( __CLASS__, 'handle_sync' ) );
+		add_action( 'admin_post_' . self::DISMISS_ACTION, array( __CLASS__, 'handle_dismiss' ) );
 	}
 
 	/**
@@ -77,36 +80,40 @@ class Tappd_WC_Admin {
 	}
 
 	/**
-	 * Admin notices on the dashboard, Plugins and WooCommerce screens.
+	 * Admin notices, shown only on the Plugins screen and on our own settings screen.
 	 */
 	public static function notices() {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
-		$screen = get_current_screen();
-		$where  = array( 'dashboard', 'plugins', 'woocommerce_page_wc-settings', 'woocommerce_page_wc-orders', 'edit-shop_order' );
-		if ( ! $screen || ! in_array( $screen->id, $where, true ) ) {
+		$screen     = get_current_screen();
+		$on_plugins = $screen && 'plugins' === $screen->id;
+		$on_ours    = self::on_settings_screen();
+		if ( ! $on_plugins && ! $on_ours ) {
 			return;
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only flag set by our own redirect.
 		$sync_flag = isset( $_GET['tappd_sync'] ) ? sanitize_key( wp_unslash( $_GET['tappd_sync'] ) ) : '';
-		if ( self::on_settings_screen() && 'started' === $sync_flag ) {
+		if ( $on_ours && 'started' === $sync_flag ) {
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Customer import started. It runs in the background; refresh this page to see progress.', 'tappd-for-woocommerce' ) . '</p></div>';
-		} elseif ( self::on_settings_screen() && 'failed' === $sync_flag ) {
+		} elseif ( $on_ours && 'failed' === $sync_flag ) {
 			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Could not start the customer import. Check that the App ID is saved.', 'tappd-for-woocommerce' ) . '</p></div>';
 		}
 
 		if ( ! tappd_wc()->is_connected() ) {
-			if ( self::on_settings_screen() ) {
+			// One setup reminder on the Plugins screen, until the user dismisses it.
+			if ( ! $on_plugins || get_user_meta( get_current_user_id(), self::DISMISS_META, true ) ) {
 				return;
 			}
 			printf(
-				'<div class="notice notice-info"><p><strong>%s</strong> %s <a href="%s">%s</a></p></div>',
+				'<div class="notice notice-info"><p><strong>%s</strong> %s <a href="%s">%s</a> &nbsp;|&nbsp; <a href="%s">%s</a></p></div>',
 				esc_html__( 'Tappd for WooCommerce:', 'tappd-for-woocommerce' ),
 				esc_html__( 'add your Tappd App ID to start syncing customers and orders.', 'tappd-for-woocommerce' ),
 				esc_url( self::settings_url() ),
-				esc_html__( 'Connect Tappd', 'tappd-for-woocommerce' )
+				esc_html__( 'Connect Tappd', 'tappd-for-woocommerce' ),
+				esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=' . self::DISMISS_ACTION ), self::DISMISS_ACTION ) ),
+				esc_html__( 'Dismiss', 'tappd-for-woocommerce' )
 			);
 			return;
 		}
@@ -223,6 +230,20 @@ class Tappd_WC_Admin {
 
 		$started = tappd_wc()->is_connected() && Tappd_WC_Customer_Sync::start();
 		wp_safe_redirect( add_query_arg( 'tappd_sync', $started ? 'started' : 'failed', self::settings_url() ) );
+		exit;
+	}
+
+	/**
+	 * admin-post handler: hide the setup reminder for this user.
+	 */
+	public static function handle_dismiss() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'tappd-for-woocommerce' ), 403 );
+		}
+		check_admin_referer( self::DISMISS_ACTION );
+
+		update_user_meta( get_current_user_id(), self::DISMISS_META, 1 );
+		wp_safe_redirect( admin_url( 'plugins.php' ) );
 		exit;
 	}
 }

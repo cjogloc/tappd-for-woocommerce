@@ -11,6 +11,7 @@ delete_option( 'woocommerce_tappd_settings' );
 delete_option( 'tappd_wc_account_status' );
 delete_option( 'tappd_wc_sync_state' );
 delete_option( 'tappd_wc_connected_at' );
+delete_metadata( 'user', 0, 'tappd_wc_dismissed_connect', '', true );
 
 if ( function_exists( 'as_unschedule_all_actions' ) ) {
 	as_unschedule_all_actions( '', array(), 'tappd-wc' );

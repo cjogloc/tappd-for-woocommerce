@@ -54,12 +54,14 @@ class Tappd_WC_Abandoned_Checkout {
 	 */
 	public static function ajax_checkout() {
 		nocache_headers();
+		if ( ! isset( $_POST[ Tappd_WC_Storefront::NONCE_FIELD ] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ Tappd_WC_Storefront::NONCE_FIELD ] ) ), Tappd_WC_Storefront::NONCE_ACTION ) ) {
+			wp_send_json_error( array( 'code' => 'invalid_nonce' ), 403 );
+		}
 
 		if ( ! tappd_wc()->is_enabled( 'abandoned_checkout' ) || ! WC()->cart || WC()->cart->is_empty() ) {
 			wp_send_json_success( array() );
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public, idempotent tracking endpoint; it only records the shopper's own cart.
 		$email = isset( $_POST['email'] ) ? Tappd_WC_Identity::clean_email( sanitize_text_field( wp_unslash( $_POST['email'] ) ) ) : '';
 
 		$cart  = WC()->cart;
