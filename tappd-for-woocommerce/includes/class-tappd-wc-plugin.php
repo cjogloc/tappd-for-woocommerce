@@ -70,6 +70,7 @@ final class Tappd_WC_Plugin {
 			'class-tappd-wc-customer-events.php',
 			'class-tappd-wc-storefront.php',
 			'class-tappd-wc-abandoned-checkout.php',
+			'class-tappd-wc-back-in-stock.php',
 			'class-tappd-wc-customer-sync.php',
 			'class-tappd-wc-privacy.php',
 			'class-tappd-wc-admin.php',
@@ -101,6 +102,7 @@ final class Tappd_WC_Plugin {
 		Tappd_WC_Customer_Events::init();
 		Tappd_WC_Storefront::init();
 		Tappd_WC_Abandoned_Checkout::init();
+		Tappd_WC_Back_In_Stock::init();
 		Tappd_WC_Customer_Sync::init();
 	}
 

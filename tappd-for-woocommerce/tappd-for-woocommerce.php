@@ -3,7 +3,7 @@
  * Plugin Name:          Tappd for WooCommerce
  * Plugin URI:           https://tappd.io/integrations/woocommerce
  * Description:          Connect your WooCommerce store to Tappd. Sync customers, orders and carts, recover abandoned checkouts, and send email, SMS, push and in-app journeys.
- * Version:              1.0.0
+ * Version:              1.1.0
  * Requires at least:    6.5
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TAPPD_WC_VERSION', '1.0.0' );
+define( 'TAPPD_WC_VERSION', '1.1.0' );
 define( 'TAPPD_WC_FILE', __FILE__ );
 define( 'TAPPD_WC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'TAPPD_WC_URL', plugin_dir_url( __FILE__ ) );

@@ -96,6 +96,24 @@ class Tappd_WC_Integration extends WC_Integration {
 					'step' => '5',
 				),
 			),
+			'back_in_stock_title' => array(
+				'title'       => __( 'Back in stock', 'tappd-for-woocommerce' ),
+				'type'        => 'title',
+				'description' => __( 'Stock changes are always sent to Tappd. When a sold-out product is back, Tappd tells everyone waiting for it through your "Back in stock" journey.', 'tappd-for-woocommerce' ),
+			),
+			'back_in_stock_form'  => array(
+				'title'       => __( 'Notify me form', 'tappd-for-woocommerce' ),
+				'label'       => __( 'Show a "Notify me" form on sold-out product pages', 'tappd-for-woocommerce' ),
+				'type'        => 'checkbox',
+				'default'     => 'no',
+				'description' => __( 'Shoppers leave their email to hear when the product is back. For themes without the standard product page hooks, place the [tappd_notify_me] shortcode instead.', 'tappd-for-woocommerce' ),
+			),
+			'back_in_stock_heading' => array(
+				'title'       => __( 'Form heading', 'tappd-for-woocommerce' ),
+				'type'        => 'text',
+				'default'     => '',
+				'placeholder' => __( 'Sold out', 'tappd-for-woocommerce' ),
+			),
 			'advanced_title'     => array(
 				'title' => __( 'Advanced', 'tappd-for-woocommerce' ),
 				'type'  => 'title',

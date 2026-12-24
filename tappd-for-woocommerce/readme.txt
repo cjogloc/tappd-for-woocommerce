@@ -4,7 +4,7 @@ Tags: woocommerce, abandoned cart, email marketing, sms, push notifications
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,7 @@ Tappd is a customer engagement platform for online stores. This plugin connects 
 * **Target the right shoppers.** Segments built from real behaviour: order count, total spent, last purchase date, products and categories viewed.
 * **Know every customer.** One profile per shopper with their orders, lifetime value and every tracked event.
 * **Popups that convert.** Sign-up forms, banners and in-app messages on your store, without code.
+* **Sell out, then sell again.** A "Notify me" form on sold-out products. When stock is back, Tappd tells everyone who asked.
 
 **What syncs**
 
@@ -28,6 +29,7 @@ Tappd is a customer engagement platform for online stores. This plugin connects 
 * **Orders**: order created, order updated, purchase (first time an order is paid) and refunds. Sent from your server in the background, so checkout is never slowed down and ad blockers cannot drop them.
 * **Browsing**: product views, add to cart and remove from cart, through the Tappd Web SDK. Works with classic themes, AJAX add-to-cart buttons and the Cart and Checkout blocks.
 * **Checkout**: checkout started and checkout abandoned, with a one-click `recoveryUrl` that rebuilds the shopper's cart.
+* **Stock**: in stock, out of stock and on backorder changes for products and variations, and "Notify me" requests, for back in stock alerts.
 
 **Billing**
 
@@ -109,10 +111,17 @@ Yes. See the filters `tappd_wc_event_name`, `tappd_wc_event_properties`, `tappd_
 
 == Changelog ==
 
+= 1.1.0 =
+* Back in stock alerts: stock changes are sent to Tappd, and an optional "Notify me" form on sold-out product pages lets shoppers ask to hear when a product is back. Tappd then starts your "Back in stock" journey for each of them.
+* New shortcode: [tappd_notify_me].
+
 = 1.0.0 =
 * First release: customers, orders, purchases, refunds, product views, cart events, checkout started/abandoned with cart recovery links, customer import, WP Consent API support.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds back in stock alerts. Turn on the "Notify me" form under WooCommerce → Settings → Integration → Tappd.
 
 = 1.0.0 =
 First release.
