@@ -64,7 +64,7 @@ Orders created before the store was connected never send `order_created` or `pur
 | `includes/class-tappd-wc-payloads.php` | order, item, product and customer property mapping |
 | `includes/class-tappd-wc-order-events.php` | order lifecycle |
 | `includes/class-tappd-wc-customer-events.php` | account lifecycle |
-| `includes/class-tappd-wc-storefront.php` | SDK config, cart event queue, `wc-ajax=tappd_flush` |
+| `includes/class-tappd-wc-storefront.php` | SDK config, cart event queue, `wc-ajax=tappd_flush`, web push service worker `wc-ajax=tappd_sw` |
 | `includes/class-tappd-wc-abandoned-checkout.php` | checkout capture, abandonment check, `?tappd_restore=` cart recovery |
 | `includes/class-tappd-wc-customer-sync.php` | background import of existing customers |
 | `includes/class-tappd-wc-privacy.php` | suggested privacy policy text |

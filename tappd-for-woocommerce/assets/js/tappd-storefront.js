@@ -256,6 +256,8 @@
 				enableInAppMessages: !! cfg.inAppMessages,
 				autoDisplayMessages: !! cfg.inAppMessages,
 				enableSignupForms: !! cfg.inAppMessages,
+				serviceWorkerPath: cfg.serviceWorkerPath,
+				serviceWorkerScope: cfg.serviceWorkerScope,
 			} );
 		} catch ( e ) {
 			log( 'SDK init failed', e );
@@ -289,7 +291,6 @@
 		var s = document.createElement( 'script' );
 		s.src = cfg.sdkUrl;
 		s.async = true;
-		s.crossOrigin = 'anonymous';
 		s.onload = init;
 		s.onerror = function () {
 			log( 'Could not load ' + cfg.sdkUrl );

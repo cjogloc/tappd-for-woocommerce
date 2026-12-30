@@ -4,7 +4,7 @@ Tags: woocommerce, abandoned cart, email marketing, sms, push notifications
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,6 +48,7 @@ This plugin connects to Tappd, a third-party service operated by Tappd (https://
 
 1. **Tappd ingestion API** (`https://sdk.tappd.io`): your server sends customer profiles (name, email, phone, billing location, order statistics) and store events (orders, refunds, checkouts, account changes) when they happen. When the shopper enters an email at checkout and abandoned checkout tracking is on, that email and the cart contents are sent before the order is placed.
 2. **Tappd Web SDK** (`https://cdn.tappd.io/web-sdk/v1/tappd-sdk.min.js`): loaded in visitors' browsers when the Web SDK setting is on. It sends page views, product views, cart events and session data to `https://sdk.tappd.io`, identifies logged-in customers, and displays in-app messages. It stores an anonymous visitor ID in local storage and in a `tappd_aid` cookie.
+3. **Tappd web push service worker** (`https://cdn.tappd.io/web-sdk/v1/tappd-sw.js`): loaded in visitors' browsers when web push is turned on in Tappd. It shows push notifications and reports clicks to `https://sdk.tappd.io`. Your store serves a one-line script that loads it, so there is no file to upload.
 
 Data is sent only after you add a Tappd App ID in the settings.
 
@@ -111,6 +112,10 @@ Yes. See the filters `tappd_wc_event_name`, `tappd_wc_event_properties`, `tappd_
 
 == Changelog ==
 
+= 1.1.1 =
+* Web push now works without uploading a file. The plugin serves the service worker from your store and does not replace one used by another plugin.
+* The Tappd Web SDK no longer depends on a cross-origin (CORS) header from the CDN to load. Without that header, browsers blocked product views, cart events, popups and in-app messages.
+
 = 1.1.0 =
 * Back in stock alerts: stock changes are sent to Tappd, and an optional "Notify me" form on sold-out product pages lets shoppers ask to hear when a product is back. Tappd then starts your "Back in stock" journey for each of them.
 * New shortcode: [tappd_notify_me].
@@ -119,6 +124,9 @@ Yes. See the filters `tappd_wc_event_name`, `tappd_wc_event_properties`, `tappd_
 * First release: customers, orders, purchases, refunds, product views, cart events, checkout started/abandoned with cart recovery links, customer import, WP Consent API support.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Web push now works on your store. If the automatic push prompt is turned on in Tappd, shoppers start seeing it after this update.
 
 = 1.1.0 =
 Adds back in stock alerts. Turn on the "Notify me" form under WooCommerce → Settings → Integration → Tappd.

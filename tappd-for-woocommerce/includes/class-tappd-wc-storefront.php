@@ -23,6 +23,8 @@ class Tappd_WC_Storefront {
 	const NONCE_ACTION   = 'tappd_wc_storefront';
 	const NONCE_FIELD    = 'tappd_nonce';
 	const MAX_PENDING    = 20;
+	const SW_ENDPOINT    = 'tappd_sw';
+	const SW_SCOPE       = 'tappd-push/';
 
 	/**
 	 * Set while the plugin itself changes the cart (e.g. cart recovery), so those adds are not tracked.
@@ -39,6 +41,7 @@ class Tappd_WC_Storefront {
 		add_action( 'woocommerce_remove_cart_item', array( __CLASS__, 'on_remove_cart_item' ), 20, 2 );
 		add_action( 'wc_ajax_tappd_flush', array( __CLASS__, 'ajax_flush' ) );
 		add_action( 'wc_ajax_tappd_nonce', array( __CLASS__, 'ajax_nonce' ) );
+		add_action( 'wc_ajax_' . self::SW_ENDPOINT, array( __CLASS__, 'ajax_service_worker' ) );
 		add_action( 'wp_logout', array( __CLASS__, 'on_logout' ) );
 
 		if ( tappd_wc()->is_enabled( 'enable_sdk' ) ) {
@@ -74,12 +77,15 @@ class Tappd_WC_Storefront {
 	 * @return array
 	 */
 	private static function config() {
-		$plugin = tappd_wc();
-		$config = array(
+		$plugin    = tappd_wc();
+		$home_path = self::home_path();
+		$config    = array(
 			'appId'              => $plugin->app_id(),
 			'apiUrl'             => $plugin->api_url(),
 			'sdkUrl'             => Tappd_WC_Plugin::SDK_CDN_URL,
 			'ajaxUrl'            => WC_AJAX::get_endpoint( '%%endpoint%%' ),
+			'serviceWorkerPath'  => $home_path . '?wc-ajax=' . self::SW_ENDPOINT,
+			'serviceWorkerScope' => $home_path . self::SW_SCOPE,
 			'nonce'              => wp_create_nonce( self::NONCE_ACTION ),
 			'inAppMessages'      => $plugin->is_enabled( 'enable_in_app' ),
 			'requireConsent'     => $plugin->is_enabled( 'respect_consent', 'no' ),
@@ -120,6 +126,18 @@ class Tappd_WC_Storefront {
 		 * @param array $config Config.
 		 */
 		return (array) apply_filters( 'tappd_wc_storefront_config', $config );
+	}
+
+	/**
+	 * Path of the store's home page, with a trailing slash ('/' or '/shop/').
+	 *
+	 * Reads the option rather than home_url(), which translation plugins filter per
+	 * language: that would register one worker, and one push subscription, per language.
+	 *
+	 * @return string
+	 */
+	private static function home_path() {
+		return trailingslashit( (string) wp_parse_url( get_option( 'home' ), PHP_URL_PATH ) );
 	}
 
 	/**
@@ -250,5 +268,25 @@ class Tappd_WC_Storefront {
 	public static function ajax_nonce() {
 		nocache_headers();
 		wp_send_json_success( array( 'nonce' => wp_create_nonce( self::NONCE_ACTION ) ) );
+	}
+
+	/**
+	 * wc-ajax=tappd_sw: the web push service worker, served from the store's own origin.
+	 *
+	 * Browsers only accept a same-origin worker, so this is a stub that loads the real one
+	 * from the CDN. The SDK adds appId and apiUrl to the URL, and the CDN worker reads them there.
+	 *
+	 * The worker is registered under SW_SCOPE, not the site root: a browser keeps one worker
+	 * per scope, so a root scope would replace another plugin's worker (PWA, other push tools).
+	 * Push does not need the worker to control any page. Page caches skip wc-ajax requests,
+	 * and the URL works with every permalink setting. Public and read-only, so no nonce.
+	 */
+	public static function ajax_service_worker() {
+		if ( ! headers_sent() ) {
+			header( 'Content-Type: application/javascript; charset=utf-8' );
+			header( 'Service-Worker-Allowed: ' . self::home_path() );
+		}
+		echo 'importScripts(' . wp_json_encode( Tappd_WC_Plugin::SW_CDN_URL, JSON_UNESCAPED_SLASHES ) . ");\n";
+		exit;
 	}
 }

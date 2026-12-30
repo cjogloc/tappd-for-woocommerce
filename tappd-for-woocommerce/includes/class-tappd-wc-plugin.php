@@ -24,6 +24,9 @@ final class Tappd_WC_Plugin {
 	/** Web SDK CDN URL (moving v1 alias). */
 	const SDK_CDN_URL = 'https://cdn.tappd.io/web-sdk/v1/tappd-sdk.min.js';
 
+	/** Web push service worker CDN URL (moving v1 alias). */
+	const SW_CDN_URL = 'https://cdn.tappd.io/web-sdk/v1/tappd-sw.js';
+
 	/** Action Scheduler group for every job this plugin creates. */
 	const AS_GROUP = 'tappd-wc';
 
